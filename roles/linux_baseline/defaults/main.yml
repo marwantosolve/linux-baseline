@@ -1,0 +1,137 @@
+---
+# ---------------------------------------------------------------------------
+# linux_baseline defaults
+#
+# Everything the role changes is driven from this file. Override any of it in
+# group_vars, host_vars or on the command line with -e.
+# ---------------------------------------------------------------------------
+
+# Packages the baseline depends on. Kept in one list so `packages.yml` has a
+# single job: make sure the tools the other task files configure are installed.
+linux_baseline_packages:
+  - openssh-server
+  - ufw
+  - fail2ban
+  - unattended-upgrades
+  - chrony
+  - prometheus-node-exporter
+  - sudo
+  - python3-systemd
+
+# Set to false when converging an image, a chroot or a container that has no
+# running systemd. Config files are still written and packages still installed,
+# but services are neither started nor enabled.
+linux_baseline_manage_services: true
+
+# ---------------------------------------------------------------------------
+# Users
+# ---------------------------------------------------------------------------
+# Admin accounts to create. Empty by default, because creating accounts on
+# someone else's server should be a deliberate act.
+#   linux_baseline_admin_users:
+#     - name: deploy
+#       groups: [sudo]
+#       shell: /bin/bash
+#       ssh_authorized_keys:
+#         - "ssh-ed25519 AAAA... you@laptop"
+linux_baseline_admin_users: []
+
+# Give admin users passwordless sudo. Default is false: they still type a
+# password, which is the safer default on a shared box.
+linux_baseline_sudo_nopasswd: false
+
+# ---------------------------------------------------------------------------
+# SSH
+# ---------------------------------------------------------------------------
+linux_baseline_ssh_port: 22
+linux_baseline_ssh_permit_root_login: "no"
+linux_baseline_ssh_password_authentication: false
+linux_baseline_ssh_kbd_interactive: false
+linux_baseline_ssh_x11_forwarding: false
+linux_baseline_ssh_allow_tcp_forwarding: false
+linux_baseline_ssh_max_auth_tries: 3
+linux_baseline_ssh_max_sessions: 10
+linux_baseline_ssh_login_grace_time: 30
+linux_baseline_ssh_client_alive_interval: 300
+linux_baseline_ssh_client_alive_count_max: 2
+linux_baseline_ssh_log_level: VERBOSE
+# Leave empty for no AllowUsers line. Set a list to restrict who may log in:
+#   linux_baseline_ssh_allow_users: [deploy, ops]
+linux_baseline_ssh_allow_users: []
+
+# ---------------------------------------------------------------------------
+# Firewall
+# ---------------------------------------------------------------------------
+linux_baseline_ufw_default_incoming: deny
+linux_baseline_ufw_default_outgoing: allow
+linux_baseline_ufw_logging: low
+# Rate-limit SSH instead of a plain allow: ufw blocks an address that opens
+# more than 6 connections in 30 seconds.
+linux_baseline_ufw_ssh_rate_limit: true
+# Extra rules, for example a monitoring host that may scrape node_exporter:
+#   linux_baseline_ufw_extra_rules:
+#     - port: "9100"
+#       proto: tcp
+#       from_ip: 10.0.0.5
+linux_baseline_ufw_extra_rules: []
+
+# ---------------------------------------------------------------------------
+# fail2ban
+# ---------------------------------------------------------------------------
+linux_baseline_fail2ban_bantime: 1h
+linux_baseline_fail2ban_findtime: 10m
+linux_baseline_fail2ban_maxretry: 5
+# "auto" lets fail2ban use the journal when it is there and fall back to log
+# files otherwise, which keeps the role usable inside containers.
+linux_baseline_fail2ban_backend: auto
+linux_baseline_fail2ban_banaction: ufw
+linux_baseline_fail2ban_ignore_ips: []
+
+# ---------------------------------------------------------------------------
+# sysctl
+# ---------------------------------------------------------------------------
+# Written to /etc/sysctl.d/99-baseline-sysctl.conf and applied with
+# `sysctl --system`. Network keys are namespaced and safe; the kernel.* keys
+# are the ones CIS and the usual hardening guides ask for.
+linux_baseline_sysctl:
+  net.ipv4.conf.all.rp_filter: 1
+  net.ipv4.conf.default.rp_filter: 1
+  net.ipv4.tcp_syncookies: 1
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.default.accept_redirects: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.all.accept_source_route: 0
+  net.ipv4.icmp_echo_ignore_broadcasts: 1
+  net.ipv4.icmp_ignore_bogus_error_responses: 1
+  net.ipv6.conf.all.accept_ra: 0
+  net.ipv6.conf.all.accept_redirects: 0
+  kernel.dmesg_restrict: 1
+  kernel.kptr_restrict: 2
+  kernel.randomize_va_space: 2
+  kernel.sysrq: 0
+  fs.protected_hardlinks: 1
+  fs.protected_symlinks: 1
+
+# ---------------------------------------------------------------------------
+# Unattended upgrades
+# ---------------------------------------------------------------------------
+linux_baseline_unattended_auto_reboot: false
+linux_baseline_unattended_auto_reboot_time: "03:30"
+# Leave empty to keep the vendor default (no mail).
+linux_baseline_unattended_mail: ""
+linux_baseline_unattended_autoclean_interval: 7
+
+# ---------------------------------------------------------------------------
+# Time
+# ---------------------------------------------------------------------------
+linux_baseline_timezone: Etc/UTC
+# Extra NTP servers on top of the distribution pool. Empty keeps the default.
+linux_baseline_ntp_servers: []
+
+# ---------------------------------------------------------------------------
+# node_exporter
+# ---------------------------------------------------------------------------
+# 127.0.0.1 by default: metrics are for a local scraper or an SSH tunnel until
+# you deliberately expose them, and then you open the port in ufw too.
+linux_baseline_node_exporter_listen_address: "127.0.0.1:9100"
+linux_baseline_node_exporter_extra_args: ""

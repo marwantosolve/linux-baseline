@@ -1,0 +1,16 @@
+---
+- name: Install the node_exporter arguments file
+  ansible.builtin.template:
+    src: node-exporter-default.j2
+    dest: /etc/default/prometheus-node-exporter
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart node exporter
+
+- name: Make sure node_exporter is enabled and running
+  ansible.builtin.service:
+    name: prometheus-node-exporter
+    state: started
+    enabled: true
+  when: linux_baseline_manage_services | bool

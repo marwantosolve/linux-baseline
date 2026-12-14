@@ -1,0 +1,29 @@
+---
+- name: Validate and restart ssh
+  ansible.builtin.service:
+    name: ssh
+    state: restarted
+  when: linux_baseline_manage_services | bool
+
+- name: Restart fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: restarted
+  when: linux_baseline_manage_services | bool
+
+- name: Apply sysctl settings
+  ansible.builtin.command:
+    cmd: sysctl --system
+  changed_when: true
+
+- name: Restart chrony
+  ansible.builtin.service:
+    name: chrony
+    state: restarted
+  when: linux_baseline_manage_services | bool
+
+- name: Restart node exporter
+  ansible.builtin.service:
+    name: prometheus-node-exporter
+    state: restarted
+  when: linux_baseline_manage_services | bool

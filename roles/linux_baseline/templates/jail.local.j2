@@ -1,0 +1,20 @@
+# {{ ansible_managed }}
+#
+# jail.local is read after jail.conf and overrides it, so the distribution file
+# stays as the package shipped it.
+
+[DEFAULT]
+bantime = {{ linux_baseline_fail2ban_bantime }}
+findtime = {{ linux_baseline_fail2ban_findtime }}
+maxretry = {{ linux_baseline_fail2ban_maxretry }}
+backend = {{ linux_baseline_fail2ban_backend }}
+banaction = {{ linux_baseline_fail2ban_banaction }}
+{% if linux_baseline_fail2ban_ignore_ips | length > 0 %}
+ignoreip = 127.0.0.1/8 ::1 {{ linux_baseline_fail2ban_ignore_ips | join(' ') }}
+{% else %}
+ignoreip = 127.0.0.1/8 ::1
+{% endif %}
+
+[sshd]
+enabled = true
+port = {{ linux_baseline_ssh_port }}

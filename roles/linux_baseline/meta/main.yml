@@ -1,0 +1,22 @@
+---
+galaxy_info:
+  namespace: marwantosolve
+  role_name: linux_baseline
+  author: Marwan Osama
+  description: >-
+    Idempotent baseline for a fresh Ubuntu server: SSH hardening, UFW,
+    fail2ban, sysctl, unattended upgrades, time sync and node_exporter.
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+  galaxy_tags:
+    - security
+    - hardening
+    - ssh
+    - firewall
+    - sysctl
+dependencies: []

@@ -1,0 +1,45 @@
+---
+- name: Point /etc/localtime at the configured timezone
+  ansible.builtin.file:
+    src: "/usr/share/zoneinfo/{{ linux_baseline_timezone }}"
+    dest: /etc/localtime
+    state: link
+    force: true
+
+- name: Record the timezone name
+  ansible.builtin.copy:
+    content: "{{ linux_baseline_timezone }}\n"
+    dest: /etc/timezone
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install the chrony drop-in
+  ansible.builtin.template:
+    src: chrony-baseline.conf.j2
+    dest: /etc/chrony/conf.d/99-baseline.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart chrony
+
+- name: Check whether systemd-timesyncd is installed
+  ansible.builtin.stat:
+    path: /lib/systemd/system/systemd-timesyncd.service
+  register: linux_baseline_timesyncd_unit
+
+- name: Stop and disable systemd-timesyncd when chrony took over
+  ansible.builtin.service:
+    name: systemd-timesyncd
+    state: stopped
+    enabled: false
+  when:
+    - linux_baseline_manage_services | bool
+    - linux_baseline_timesyncd_unit.stat.exists
+
+- name: Make sure chrony is enabled and running
+  ansible.builtin.service:
+    name: chrony
+    state: started
+    enabled: true
+  when: linux_baseline_manage_services | bool

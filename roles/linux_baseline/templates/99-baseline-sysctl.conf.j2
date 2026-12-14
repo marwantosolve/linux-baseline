@@ -1,0 +1,7 @@
+# {{ ansible_managed }}
+#
+# Applied by `sysctl --system`, which reads this directory in name order.
+# 99- comes after the distribution files, so these values win.
+{% for key, value in linux_baseline_sysctl | dictsort %}
+{{ key }} = {{ value }}
+{% endfor %}

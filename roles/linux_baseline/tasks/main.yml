@@ -1,0 +1,36 @@
+---
+- name: Install base packages
+  ansible.builtin.import_tasks: packages.yml
+  tags: [packages]
+
+- name: Manage admin users
+  ansible.builtin.import_tasks: users.yml
+  tags: [users]
+
+- name: Harden SSH
+  ansible.builtin.import_tasks: ssh.yml
+  tags: [ssh]
+
+- name: Configure the firewall
+  ansible.builtin.import_tasks: ufw.yml
+  tags: [firewall]
+
+- name: Configure fail2ban
+  ansible.builtin.import_tasks: fail2ban.yml
+  tags: [fail2ban]
+
+- name: Apply kernel and network settings
+  ansible.builtin.import_tasks: sysctl.yml
+  tags: [sysctl]
+
+- name: Configure unattended upgrades
+  ansible.builtin.import_tasks: unattended-upgrades.yml
+  tags: [unattended-upgrades]
+
+- name: Configure time
+  ansible.builtin.import_tasks: time.yml
+  tags: [time]
+
+- name: Configure node_exporter
+  ansible.builtin.import_tasks: node_exporter.yml
+  tags: [node_exporter]

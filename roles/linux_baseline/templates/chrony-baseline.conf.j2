@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+#
+# conf.d is included by /etc/chrony/chrony.conf, so the vendor pool stays and
+# these settings are added on top of it.
+makestep 1.0 3
+rtcsync
+{% for server in linux_baseline_ntp_servers %}
+server {{ server }} iburst
+{% endfor %}

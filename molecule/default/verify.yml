@@ -1,0 +1,109 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  vars:
+    linux_baseline_audit_path: /usr/local/bin/linux-baseline-audit
+  tasks:
+    - name: Read the effective sshd configuration
+      ansible.builtin.command:
+        cmd: /usr/sbin/sshd -T
+      register: linux_baseline_sshd_effective
+      changed_when: false
+
+    - name: Assert SSH is hardened in the running configuration
+      ansible.builtin.assert:
+        that:
+          - "'passwordauthentication no' in linux_baseline_sshd_effective.stdout | lower"
+          - "'permitrootlogin no' in linux_baseline_sshd_effective.stdout | lower"
+          - "'x11forwarding no' in linux_baseline_sshd_effective.stdout | lower"
+          - "'maxauthtries 3' in linux_baseline_sshd_effective.stdout | lower"
+        fail_msg: "sshd is not running the hardened configuration"
+        quiet: true
+
+    - name: Read the firewall state
+      ansible.builtin.command:
+        cmd: ufw status verbose
+      register: linux_baseline_ufw_state
+      changed_when: false
+
+    - name: Assert the firewall is active with the expected rules
+      ansible.builtin.assert:
+        that:
+          - "'Status: active' in linux_baseline_ufw_state.stdout"
+          - "'Default: deny (incoming)' in linux_baseline_ufw_state.stdout"
+          - "'22/tcp' in linux_baseline_ufw_state.stdout"
+          - "'9100/tcp' in linux_baseline_ufw_state.stdout"
+        fail_msg: "ufw is not in the expected state"
+        quiet: true
+
+    - name: Read the fail2ban jails
+      ansible.builtin.command:
+        cmd: fail2ban-client status
+      register: linux_baseline_fail2ban_jails
+      changed_when: false
+
+    - name: Assert the sshd jail is active
+      ansible.builtin.assert:
+        that:
+          - "'sshd' in linux_baseline_fail2ban_jails.stdout"
+        fail_msg: "fail2ban is not watching sshd"
+        quiet: true
+
+    - name: Collect the service facts
+      ansible.builtin.service_facts:
+
+    - name: Assert the managed services are running
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['fail2ban.service'].state == 'running'
+          - ansible_facts.services['chrony.service'].state == 'running'
+          - ansible_facts.services['prometheus-node-exporter.service'].state == 'running'
+        fail_msg: "one of the managed services is not running"
+        quiet: true
+
+    - name: Read the unattended upgrade settings
+      ansible.builtin.slurp:
+        src: /etc/apt/apt.conf.d/20auto-upgrades
+      register: linux_baseline_auto_upgrades
+
+    - name: Assert unattended upgrades are enabled
+      ansible.builtin.assert:
+        that:
+          - "'APT::Periodic::Unattended-Upgrade \"1\";' in (linux_baseline_auto_upgrades.content | b64decode)"
+        fail_msg: "unattended upgrades are not enabled"
+        quiet: true
+
+    - name: Scrape node_exporter
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:9100/metrics"
+        status_code: 200
+        return_content: true
+      register: linux_baseline_node_exporter_metrics
+
+    - name: Assert node_exporter serves metrics
+      ansible.builtin.assert:
+        that:
+          - "'node_exporter_build_info' in linux_baseline_node_exporter_metrics.content"
+        fail_msg: "node_exporter is not serving metrics"
+        quiet: true
+
+    - name: Copy the audit script to the host
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../scripts/audit.sh"
+        dest: "{{ linux_baseline_audit_path }}"
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Run the audit script against the converged host
+      ansible.builtin.command:
+        cmd: "{{ linux_baseline_audit_path }}"
+      register: linux_baseline_audit_run
+      changed_when: false
+      failed_when: linux_baseline_audit_run.rc != 0
+
+    - name: Show the audit report
+      ansible.builtin.debug:
+        msg: "{{ linux_baseline_audit_run.stdout_lines }}"

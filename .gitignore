@@ -1,0 +1,7 @@
+*.retry
+.cache/
+.molecule/
+.venv/
+__pycache__/
+*.pyc
+collections/

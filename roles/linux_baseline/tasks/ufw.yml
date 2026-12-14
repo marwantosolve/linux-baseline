@@ -1,0 +1,33 @@
+---
+- name: Set the default incoming policy
+  community.general.ufw:
+    default: "{{ linux_baseline_ufw_default_incoming }}"
+    direction: incoming
+
+- name: Set the default outgoing policy
+  community.general.ufw:
+    default: "{{ linux_baseline_ufw_default_outgoing }}"
+    direction: outgoing
+
+- name: Allow SSH through the firewall
+  community.general.ufw:
+    rule: "{{ 'limit' if linux_baseline_ufw_ssh_rate_limit | bool else 'allow' }}"
+    port: "{{ linux_baseline_ssh_port }}"
+    proto: tcp
+    comment: "ssh managed by linux_baseline"
+
+- name: Allow the extra rules from the defaults
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto | default('tcp') }}"
+    from_ip: "{{ item.from_ip | default('any') }}"
+    comment: "{{ item.comment | default('managed by linux_baseline') }}"
+  loop: "{{ linux_baseline_ufw_extra_rules }}"
+  loop_control:
+    label: "{{ item.port }}/{{ item.proto | default('tcp') }}"
+
+- name: Turn the firewall on and set the log level
+  community.general.ufw:
+    state: enabled
+    logging: "{{ linux_baseline_ufw_logging }}"

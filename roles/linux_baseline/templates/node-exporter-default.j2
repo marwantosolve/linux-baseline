@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+#
+# Read by prometheus-node-exporter.service. ARGS is passed to the exporter
+# binary, so this is where the listen address and any extra collectors go.
+ARGS="--web.listen-address={{ linux_baseline_node_exporter_listen_address }}{% if linux_baseline_node_exporter_extra_args | length > 0 %} {{ linux_baseline_node_exporter_extra_args }}{% endif %}"

@@ -1,0 +1,17 @@
+---
+- name: Apply the Ubuntu baseline
+  hosts: all
+  become: true
+  gather_facts: true
+  pre_tasks:
+    - name: Check the target is a supported platform
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == 'Ubuntu'
+          - ansible_facts['distribution_major_version'] in ['22', '24']
+        fail_msg: >-
+          linux_baseline supports Ubuntu 22.04 and 24.04 only. This host reports
+          {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}.
+        quiet: true
+  roles:
+    - role: linux_baseline

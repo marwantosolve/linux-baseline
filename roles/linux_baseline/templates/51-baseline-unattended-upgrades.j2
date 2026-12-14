@@ -1,0 +1,13 @@
+// {{ ansible_managed }}
+//
+// Only the policy keys are set here. The allowed origins stay in the
+// distribution's 50unattended-upgrades file, which already covers the security
+// pocket, so this file does not replace it.
+Unattended-Upgrade::Automatic-Reboot "{{ linux_baseline_unattended_auto_reboot | bool | ternary('true', 'false') }}";
+Unattended-Upgrade::Automatic-Reboot-Time "{{ linux_baseline_unattended_auto_reboot_time }}";
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+{% if linux_baseline_unattended_mail | length > 0 %}
+Unattended-Upgrade::Mail "{{ linux_baseline_unattended_mail }}";
+Unattended-Upgrade::MailReport "on-change";
+{% endif %}

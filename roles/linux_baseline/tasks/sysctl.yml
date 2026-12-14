@@ -1,0 +1,9 @@
+---
+- name: Install the sysctl drop-in
+  ansible.builtin.template:
+    src: 99-baseline-sysctl.conf.j2
+    dest: /etc/sysctl.d/99-baseline-sysctl.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply sysctl settings

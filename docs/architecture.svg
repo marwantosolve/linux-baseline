@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 880" width="1240" height="880" role="img" aria-labelledby="t d">
+<title id="t">linux-baseline: playbook, role, task files, files written, handlers, audit and the test loop</title>
+<desc id="d">site.yml hands off to the linux_baseline role, which imports nine task files in order. Each writes one file or one state on the host, and changed tasks notify handlers. scripts/audit.sh reads the resulting state separately. Molecule converges the role twice in a systemd container to prove idempotency, then verifies and runs the audit.</desc>
+<style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#808080}.t{font-size:14px;font-weight:700}.l{font-size:12px}.s{font-size:11px}.box{fill:rgba(128,128,128,0.10);stroke:#808080;stroke-width:1.2}.ln{stroke:#808080;stroke-width:1.2;fill:none}.dash{stroke-dasharray:5 4}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#808080"/></marker></defs>
+<rect class="box" x="40" y="56" width="250" height="60" rx="6"/>
+<text class="t" x="54" y="78">site.yml</text>
+<text class="s" x="54" y="96">asserts Ubuntu 22.04 / 24.04</text>
+<line class="ln" x1="292" y1="86" x2="330" y2="86" marker-end="url(#a)"/>
+<rect class="box" x="332" y="56" width="300" height="60" rx="6"/>
+<text class="t" x="346" y="78">roles/linux_baseline</text>
+<text class="s" x="346" y="96">tasks/main.yml imports all nine</text>
+<line class="ln" x1="482" y1="116" x2="482" y2="646"/>
+<line class="ln" x1="482" y1="162.0" x2="512" y2="162.0" marker-end="url(#a)"/>
+<rect class="box" x="514" y="140" width="216" height="44" rx="6"/>
+<text class="l" x="528" y="162">packages.yml</text>
+<line class="ln" x1="732" y1="162.0" x2="762" y2="162.0" marker-end="url(#a)"/>
+<rect class="box" x="764" y="140" width="430" height="44" rx="6"/>
+<text class="l" x="778" y="161">apt: openssh-server, ufw, fail2ban,</text>
+<text class="s" x="778" y="176">unattended-upgrades, chrony, node_exporter, sudo</text>
+<line class="ln" x1="482" y1="218.0" x2="512" y2="218.0" marker-end="url(#a)"/>
+<rect class="box" x="514" y="196" width="216" height="44" rx="6"/>
+<text class="l" x="528" y="218">users.yml</text>
+<line class="ln" x1="732" y1="218.0" x2="762" y2="218.0" marker-end="url(#a)"/>
+<rect class="box" x="764" y="196" width="430" height="44" rx="6"/>
+<text class="l" x="778" y="217">admin users and their authorized_keys,</text>
+<text class="s" x="778" y="232">/etc/sudoers.d/90-&lt;name&gt;</text>
+<line class="ln" x1="482" y1="274.0" x2="512" y2="274.0" marker-end="url(#a)"/>
+<rect class="box" x="514" y="252" width="216" height="44" rx="6"/>
+<text class="l" x="528" y="274">ssh.yml</text>
+<line class="ln" x1="732" y1="274.0" x2="762" y2="274.0" marker-end="url(#a)"/>
+<rect class="box" x="764" y="252" width="430" height="44" rx="6"/>
+<text class="l" x="778" y="273">/etc/ssh/sshd_config.d/99-baseline-hardening.conf</text>
+<line class="ln" x1="482" y1="330.0" x2="512" y2="330.0" marker-end="url(#a)"/>
+<rect class="box" x="514" y="308" width="216" height="44" rx="6"/>
+<text class="l" x="528" y="330">ufw.yml</text>
+<line class="ln" x1="732" y1="330.0" x2="762" y2="330.0" marker-end="url(#a)"/>
+<rect class="box" x="764" y="308" width="430" height="44" rx="6"/>
+<text class="l" x="778" y="329">ufw: deny incoming, allow 22/tcp (rate limited),</text>
+<text class="s" x="778" y="344">extra rules from the defaults</text>
+<line class="ln" x1="482" y1="386.0" x2="512" y2="386.0" marker-end="url(#a)"/>
+<rect class="box" x="514" y="364" width="216" height="44" rx="6"/>
+<text class="l" x="528" y="386">fail2ban.yml</text>
+<line class="ln" x1="732" y1="386.0" x2="762" y2="386.0" marker-end="url(#a)"/>
+<rect class="box" x="764" y="364" width="430" height="44" rx="6"/>
+<text class="l" x="778" y="385">/etc/fail2ban/jail.local</text>
+<line class="ln" x1="482" y1="442.0" x2="512" y2="442.0" marker-end="url(#a)"/>
+<rect class="box" x="514" y="420" width="216" height="44" rx="6"/>
+<text class="l" x="528" y="442">sysctl.yml</text>
+<line class="ln" x1="732" y1="442.0" x2="762" y2="442.0" marker-end="url(#a)"/>
+<rect class="box" x="764" y="420" width="430" height="44" rx="6"/>
+<text class="l" x="778" y="441">/etc/sysctl.d/99-baseline-sysctl.conf</text>
+<line class="ln" x1="482" y1="498.0" x2="512" y2="498.0" marker-end="url(#a)"/>
+<rect class="box" x="514" y="476" width="216" height="44" rx="6"/>
+<text class="l" x="528" y="498">unattended-upgrades.yml</text>
+<line class="ln" x1="732" y1="498.0" x2="762" y2="498.0" marker-end="url(#a)"/>
+<rect class="box" x="764" y="476" width="430" height="44" rx="6"/>
+<text class="l" x="778" y="497">/etc/apt/apt.conf.d/20auto-upgrades,</text>
+<text class="s" x="778" y="512">51-baseline-unattended-upgrades</text>
+<line class="ln" x1="482" y1="554.0" x2="512" y2="554.0" marker-end="url(#a)"/>
+<rect class="box" x="514" y="532" width="216" height="44" rx="6"/>
+<text class="l" x="528" y="554">time.yml</text>
+<line class="ln" x1="732" y1="554.0" x2="762" y2="554.0" marker-end="url(#a)"/>
+<rect class="box" x="764" y="532" width="430" height="44" rx="6"/>
+<text class="l" x="778" y="553">/etc/localtime, /etc/timezone,</text>
+<text class="s" x="778" y="568">/etc/chrony/conf.d/99-baseline.conf</text>
+<line class="ln" x1="482" y1="610.0" x2="512" y2="610.0" marker-end="url(#a)"/>
+<rect class="box" x="514" y="588" width="216" height="44" rx="6"/>
+<text class="l" x="528" y="610">node_exporter.yml</text>
+<line class="ln" x1="732" y1="610.0" x2="762" y2="610.0" marker-end="url(#a)"/>
+<rect class="box" x="764" y="588" width="430" height="44" rx="6"/>
+<text class="l" x="778" y="609">/etc/default/prometheus-node-exporter</text>
+<line class="ln dash" x1="482" y1="646" x2="482" y2="690" marker-end="url(#a)"/>
+<rect class="box dash" x="514" y="664" width="680" height="58" rx="6"/>
+<text class="l" x="528" y="685">handlers/main.yml</text>
+<text class="s" x="528" y="703">restart ssh, fail2ban, chrony, node_exporter  ·  sysctl --system when the drop-in changed</text>
+<rect class="box" x="40" y="756" width="420" height="92" rx="6"/>
+<text class="l" x="54" y="778">scripts/audit.sh  (read-only)</text>
+<text class="s" x="54" y="796">sshd -T, ufw status verbose, fail2ban-client,</text>
+<text class="s" x="54" y="810">sysctl -n for every key in the drop-in, dpkg-query</text>
+<text class="s" x="54" y="824">prints a PASS/FAIL table, exits 1 on any FAIL</text>
+<rect class="box" x="514" y="756" width="680" height="92" rx="6"/>
+<text class="l" x="528" y="778">molecule test  (CI on every push)</text>
+<text class="s" x="528" y="796">docker: Ubuntu 24.04 container with systemd</text>
+<text class="s" x="528" y="810">converge  ->  converge again (idempotence: changed=0)  ->  verify</text>
+<text class="s" x="528" y="824">verify asserts the state, then runs scripts/audit.sh</text>
+<line class="ln" x1="462" y1="802" x2="512" y2="802" marker-end="url(#a)"/>
+<line class="ln dash" x1="1000" y1="752" x2="1000" y2="726" marker-end="url(#a)"/>
+<text class="s" x="1008" y="744">reads the state back</text>
+</svg>

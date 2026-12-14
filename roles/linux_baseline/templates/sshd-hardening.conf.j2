@@ -1,0 +1,24 @@
+# {{ ansible_managed }}
+#
+# Ubuntu's /etc/ssh/sshd_config starts with "Include /etc/ssh/sshd_config.d/*.conf"
+# and sshd keeps the first value it reads for a keyword. A drop-in file
+# therefore wins over the vendor defaults further down, and the vendor file
+# stays untouched, which keeps package upgrades clean.
+Port {{ linux_baseline_ssh_port }}
+PermitRootLogin {{ linux_baseline_ssh_permit_root_login }}
+PasswordAuthentication {{ linux_baseline_ssh_password_authentication | bool | ternary('yes', 'no') }}
+KbdInteractiveAuthentication {{ linux_baseline_ssh_kbd_interactive | bool | ternary('yes', 'no') }}
+PermitEmptyPasswords no
+PubkeyAuthentication yes
+X11Forwarding {{ linux_baseline_ssh_x11_forwarding | bool | ternary('yes', 'no') }}
+AllowAgentForwarding no
+AllowTcpForwarding {{ linux_baseline_ssh_allow_tcp_forwarding | bool | ternary('yes', 'no') }}
+MaxAuthTries {{ linux_baseline_ssh_max_auth_tries }}
+MaxSessions {{ linux_baseline_ssh_max_sessions }}
+LoginGraceTime {{ linux_baseline_ssh_login_grace_time }}
+ClientAliveInterval {{ linux_baseline_ssh_client_alive_interval }}
+ClientAliveCountMax {{ linux_baseline_ssh_client_alive_count_max }}
+LogLevel {{ linux_baseline_ssh_log_level }}
+{% if linux_baseline_ssh_allow_users | length > 0 %}
+AllowUsers {{ linux_baseline_ssh_allow_users | join(' ') }}
+{% endif %}
